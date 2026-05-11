@@ -4,7 +4,6 @@ import (
 	"errors"
 
 	"web_template/internal/model"
-	"web_template/internal/repository/mysql"
 	"web_template/internal/service"
 	"web_template/pkg/response"
 	myvalidator "web_template/pkg/validator"
@@ -43,7 +42,7 @@ func SignUpHandler(c *gin.Context) {
 	//fmt.Println(p)
 	// 2. 业务处理
 	if err := service.SignUp(p); err != nil {
-		if errors.Is(err, mysql.ErrorUserExist) {
+		if errors.Is(err, service.ErrUserExist) {
 			response.Error(c, response.CodeUserExist)
 			return
 		}
@@ -77,7 +76,7 @@ func LoginHandler(c *gin.Context) {
 	token, err := service.Login(p)
 	if err != nil {
 		zap.L().Error("service.Login failed", zap.String("username", p.Username), zap.Error(err))
-		if errors.Is(err, mysql.ErrorUserNotExist) {
+		if errors.Is(err, service.ErrUserNotExist) {
 			response.Error(c, response.CodeUserNotExist)
 			return
 		}
