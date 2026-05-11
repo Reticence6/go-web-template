@@ -38,6 +38,6 @@ func Login(p *model.ParamLogin) (token string, err error) {
 		return "", err
 	}
 	// 生成JWT token
-	return jwt.GenToken(user.UserID, user.Username)
+	return jwt.GenerateToken(user.UserID)
 
 }

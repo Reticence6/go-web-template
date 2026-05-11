@@ -5,6 +5,7 @@ import (
 	"web_template/internal/model"
 	"web_template/internal/repository/mysql"
 	"web_template/internal/service"
+	"web_template/pkg/response"
 
 	"github.com/gin-gonic/gin"
 	"github.com/go-playground/validator/v10"
@@ -22,10 +23,10 @@ func SignUpHandler(c *gin.Context) {
 		// 判断err是不是validator.ValidationErrors类型
 		errs, ok := err.(validator.ValidationErrors)
 		if !ok {
-			ResponseError(c, CodeInvalidParam)
+			response.Error(c, response.CodeInvalidParam)
 			return
 		}
-		ResponseErrorWithMsg(c, CodeInvalidParam, removeTopStruct(errs.Translate(trans)))
+		response.ErrorWithMsg(c, response.CodeInvalidParam, removeTopStruct(errs.Translate(trans)))
 		return
 	}
 	// 对请求参数进行详细的业务规则校验
@@ -41,14 +42,14 @@ func SignUpHandler(c *gin.Context) {
 	// 2. 业务处理
 	if err := service.SignUp(p); err != nil {
 		if errors.Is(err, mysql.ErrorUserExist) {
-			ResponseError(c, CodeUserExist)
+			response.Error(c, response.CodeUserExist)
 			return
 		}
-		ResponseError(c, CodeServerBusy)
+		response.Error(c, response.CodeServerBusy)
 		return
 	}
 	// 3. 返回响应
-	ResponseSuccess(c, nil)
+	response.Success(c, nil)
 }
 
 // LoginHandler 处理登录请求的函数
@@ -61,13 +62,13 @@ func LoginHandler(c *gin.Context) {
 		// 判断err是不是validator.ValidationErrors类型
 		errs, ok := err.(validator.ValidationErrors)
 		if !ok {
-			ResponseError(c, CodeInvalidParam)
+			response.Error(c, response.CodeInvalidParam)
 			return
 		}
 		//c.JSON(http.StatusOK, gin.H{
 		//	"msg": removeTopStruct(errs.Translate(trans)), // 翻译错误
 		//})
-		ResponseErrorWithMsg(c, CodeInvalidParam, removeTopStruct(errs.Translate(trans)))
+		response.ErrorWithMsg(c, response.CodeInvalidParam, removeTopStruct(errs.Translate(trans)))
 		return
 	}
 	// 2.业务逻辑处理
@@ -75,15 +76,15 @@ func LoginHandler(c *gin.Context) {
 	if err != nil {
 		zap.L().Error("service.Login failed", zap.String("username", p.Username), zap.Error(err))
 		if errors.Is(err, mysql.ErrorUserNotExist) {
-			ResponseError(c, CodeUserNotExist)
+			response.Error(c, response.CodeUserNotExist)
 			return
 		}
-		ResponseError(c, CodeInvalidPassword)
+		response.Error(c, response.CodeInvalidPassword)
 		return
 	}
 	// 3.返回响应
 	/*c.JSON(http.StatusOK, gin.H{
 		"msg": "登录成功",
 	})*/
-	ResponseSuccess(c, token)
+	response.Success(c, token)
 }

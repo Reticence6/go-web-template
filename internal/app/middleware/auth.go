@@ -2,53 +2,55 @@ package middleware
 
 import (
 	"strings"
-	"web_template/internal/controller"
-	"web_template/pkg/jwt"
 
 	"github.com/gin-gonic/gin"
+
+	"web_template/internal/constant"
+	"web_template/pkg/jwt"
+	"web_template/pkg/response"
 )
 
-// JWTAuthMiddleware 基于JWT的认证中间件
-func JWTAuthMiddleware() func(c *gin.Context) {
+// JWTAuthMiddleware 基于 JWT 的认证中间件
+func JWTAuthMiddleware() gin.HandlerFunc {
 	return func(c *gin.Context) {
-		// 客户端携带Token有三种方式 1.放在请求头 2.放在请求体 3.放在URI
-		// 这里假设Token放在Header的Authorization中，并使用Bearer开头
-		// Authorization: Bearer xxxxxx.xxx.xxx
-		// 这里的具体实现方式要依据你的实际业务情况决定
-		authHeader := c.Request.Header.Get("Authorization")
-		if authHeader == "" {
-			controller.ResponseError(c, controller.CodeNeedLogin)
-			/*c.JSON(http.StatusOK, gin.H{
-				"code": 2003,
-				"msg":  "请求头中auth为空",
-			})*/
+		tokenStr := getTokenFromRequest(c)
+		if tokenStr == "" {
+			response.Error(c, response.CodeNeedLogin)
 			c.Abort()
 			return
 		}
-		// 按空格分割
-		parts := strings.SplitN(authHeader, " ", 2)
-		if !(len(parts) == 2 && parts[0] == "Bearer") {
-			/*c.JSON(http.StatusOK, gin.H{
-				"code": 2004,
-				"msg":  "请求头中auth格式有误",
-			})*/
-			controller.ResponseError(c, controller.CodeInvalidToken)
-			c.Abort()
-			return
-		}
-		// parts[1]是获取到的tokenString，我们使用之前定义好的解析JWT的函数来解析它
-		mc, err := jwt.ParseToken(parts[1])
+
+		claims, err := jwt.ParseToken(tokenStr)
 		if err != nil {
-			/*c.JSON(http.StatusOK, gin.H{
-				"code": 2005,
-				"msg":  "无效的Token",
-			})*/
-			controller.ResponseError(c, controller.CodeInvalidToken)
+			response.Error(c, response.CodeInvalidToken)
 			c.Abort()
 			return
 		}
-		// 将当前请求的userID信息保存到请求的上下文c上
-		c.Set(controller.CtxUserIDKey, mc.UserID)
-		c.Next() // 后续的处理函数可以用过c.Get("userID")来获取当前请求的用户信息
+
+		// 将当前登录用户 ID 保存到 Gin Context，后续 handler 可以通过 c.Get 获取
+		c.Set(constant.CtxUserIDKey, claims.UserID)
+
+		c.Next()
 	}
+}
+
+// getTokenFromRequest 从请求中获取 token
+// 优先级：Authorization Header > Cookie
+func getTokenFromRequest(c *gin.Context) string {
+	authHeader := c.GetHeader(constant.AuthorizationHeader)
+	if authHeader != "" {
+		parts := strings.SplitN(authHeader, " ", 2)
+		if len(parts) == 2 && strings.EqualFold(parts[0], constant.BearerPrefix) {
+			return strings.TrimSpace(parts[1])
+		}
+
+		return ""
+	}
+
+	token, err := c.Cookie(constant.TokenCookieName)
+	if err == nil && token != "" {
+		return token
+	}
+
+	return ""
 }

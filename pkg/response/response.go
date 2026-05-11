@@ -1,4 +1,4 @@
-package controller
+package response
 
 import (
 	"net/http"
@@ -20,7 +20,7 @@ type ResponseData struct {
 	Data interface{}
 }
 
-func ResponseError(c *gin.Context, code ResCode) {
+func Error(c *gin.Context, code ResCode) {
 	c.JSON(http.StatusOK, &ResponseData{
 		Code: code,
 		Msg:  code.Msg(),
@@ -28,7 +28,7 @@ func ResponseError(c *gin.Context, code ResCode) {
 	})
 }
 
-func ResponseErrorWithMsg(c *gin.Context, code ResCode, msg interface{}) {
+func ErrorWithMsg(c *gin.Context, code ResCode, msg interface{}) {
 	c.JSON(http.StatusOK, &ResponseData{
 		Code: code,
 		Msg:  msg,
@@ -36,7 +36,7 @@ func ResponseErrorWithMsg(c *gin.Context, code ResCode, msg interface{}) {
 	})
 }
 
-func ResponseSuccess(c *gin.Context, data interface{}) {
+func Success(c *gin.Context, data interface{}) {
 	c.JSON(http.StatusOK, &ResponseData{
 		Code: CodeSuccess,
 		Msg:  CodeSuccess.Msg(),

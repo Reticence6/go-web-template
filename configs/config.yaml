@@ -33,3 +33,8 @@ auth:
 rate_limit:
   fill_interval: 2  # 添加令牌的间隔时间，单位为秒 (每x秒添加一个)
   capacity: 100     # 令牌桶的容量
+
+jwt:
+  secret: "wjk"
+  expire: 24
+  issuer: "web_template"

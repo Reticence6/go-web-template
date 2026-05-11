@@ -1,18 +1,17 @@
-package controller
+package request
 
 import (
 	"errors"
+	"web_template/internal/constant"
 
 	"github.com/gin-gonic/gin"
 )
-
-const CtxUserIDKey = "userID"
 
 var ErrorUserNotLogin = errors.New("用户未登录")
 
 // GetCurrentUser 获取当前登录的用户ID
 func GetCurrentUser(c *gin.Context) (userID int64, err error) {
-	uid, ok := c.Get(CtxUserIDKey)
+	uid, ok := c.Get(constant.CtxUserIDKey)
 	if !ok {
 		err = ErrorUserNotLogin
 		return

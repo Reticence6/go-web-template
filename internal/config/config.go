@@ -22,6 +22,13 @@ type AppConfig struct {
 	*MySQLConfig     `mapstructure:"mysql"`
 	*RedisConfig     `mapstructure:"redis"`
 	*RateLimitConfig `mapstructure:"rate_limit"`
+	*JWTConfig       `mapstructure:"jwt"`
+}
+
+type JWTConfig struct {
+	Secret string `mapstructure:"secret"`
+	Expire int    `mapstructure:"expire"` // 单位：小时
+	Issuer string `mapstructure:"issuer"`
 }
 
 type RateLimitConfig struct {
