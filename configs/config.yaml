@@ -1,4 +1,4 @@
-name: "bluebell"
+name: "web_template"
 mode: "dev"
 version: "v0.0.1"
 port: 8080
@@ -7,7 +7,7 @@ machine_id: 1
 
 log:
   level: "debug"
-  filename: "web_app.log"
+  filename: "./storage/logs/web_app.log"
   max_size: 200
   max_age: 30
   max_backups: 7
@@ -17,7 +17,7 @@ mysql:
   port: 3306
   user: "root"
   password: "123456"
-  db_name: "bluebell"
+  db_name: "web_template"
   max_open_conns: 200
   max_idle_conns: 50
 redis:

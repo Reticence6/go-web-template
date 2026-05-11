@@ -10,8 +10,7 @@ const docTemplate = `{
         "description": "{{escape .Description}}",
         "title": "{{.Title}}",
         "contact": {
-            "name": "wjk",
-            "url": "wjk"
+            "name": "jingmo"
         },
         "version": "{{.Version}}"
     },
@@ -26,8 +25,8 @@ var SwaggerInfo = &swag.Spec{
 	Host:             "127.0.0.1:8080",
 	BasePath:         "/api/v1",
 	Schemes:          []string{},
-	Title:            "bluebell项目接口文档",
-	Description:      "Go web开发进阶项目实战课程bluebell",
+	Title:            "web_template API 文档",
+	Description:      "web_template 基础通用脚手架 API 接口文档",
 	InfoInstanceName: "swagger",
 	SwaggerTemplate:  docTemplate,
 	LeftDelim:        "{{",

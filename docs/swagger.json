@@ -1,11 +1,10 @@
 {
     "swagger": "2.0",
     "info": {
-        "description": "Go web开发进阶项目实战课程bluebell",
-        "title": "bluebell项目接口文档",
+        "description": "web_template 基础通用脚手架 API 接口文档",
+        "title": "web_template API 文档",
         "contact": {
-            "name": "wjk",
-            "url": "wjk"
+            "name": "jingmo"
         },
         "version": "1.0"
     },

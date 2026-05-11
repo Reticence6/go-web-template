@@ -20,13 +20,10 @@ import (
 
 // Go Web开发较通用的脚手架模版
 
-// @title web_template项目接口文档
+// @title web_template API 文档
 // @version 1.0
-// @description Go web开发进阶项目实战脚手架
-
+// @description web_template 基础通用脚手架 API 接口文档
 // @contact.name wjk
-// @contact.url wjk
-
 // @host 127.0.0.1:8080
 // @BasePath /api/v1
 func main() {

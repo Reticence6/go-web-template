@@ -2,10 +2,9 @@ basePath: /api/v1
 host: 127.0.0.1:8080
 info:
   contact:
-    name: wjk
-    url: wjk
-  description: Go web开发进阶项目实战课程bluebell
-  title: bluebell项目接口文档
+    name: jingmo
+  description: web_template 基础通用脚手架 API 接口文档
+  title: web_template API 文档
   version: "1.0"
 paths: {}
 swagger: "2.0"
