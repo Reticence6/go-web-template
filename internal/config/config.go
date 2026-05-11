@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/fsnotify/fsnotify"
 	"github.com/spf13/viper"
 )
 
@@ -96,12 +95,13 @@ func Init(filepath string) (err error) {
 		fmt.Printf("viper.Unmarshal failed, err: %v\n", err)
 	}
 
-	viper.WatchConfig()
-	viper.OnConfigChange(func(in fsnotify.Event) {
-		fmt.Println("配置文件修改了...")
-		if err := viper.Unmarshal(Conf); err != nil {
-			fmt.Printf("viper.Unmarshal failed, err: %v\n", err)
-		}
-	})
+	// 监听配置文件变化（热更新存在状态不一致风险，故注释掉）
+	// viper.WatchConfig()
+	// viper.OnConfigChange(func(in fsnotify.Event) {
+	// 	fmt.Println("配置文件修改了...")
+	// 	if err := viper.Unmarshal(Conf); err != nil {
+	// 		fmt.Printf("viper.Unmarshal failed, err: %v\n", err)
+	// 	}
+	// })
 	return
 }

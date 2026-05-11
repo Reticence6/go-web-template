@@ -4,6 +4,9 @@ import (
 	"net/http"
 	v1 "web_template/internal/app/router/api/v1"
 	"web_template/internal/config"
+	"web_template/internal/repository/mysql"
+	"web_template/internal/repository/redis"
+	"web_template/pkg/response"
 
 	"github.com/gin-gonic/gin"
 
@@ -24,13 +27,24 @@ func Register(r *gin.Engine) {
 		c.String(http.StatusOK, config.Conf.Version)
 	})
 
+	// 健康检查
+	r.GET("/healthz", func(c *gin.Context) {
+		if err := mysql.CheckHealth(); err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"status": "error", "component": "mysql", "err": err.Error()})
+			return
+		}
+		if err := redis.CheckHealth(); err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"status": "error", "component": "redis", "err": err.Error()})
+			return
+		}
+		c.JSON(http.StatusOK, gin.H{"status": "ok"})
+	})
+
 	// Swagger 接口文档
 	r.GET("/swagger/*any", gs.WrapHandler(files.Handler))
 
 	// 404 处理
 	r.NoRoute(func(c *gin.Context) {
-		c.JSON(http.StatusOK, gin.H{
-			"msg": "404",
-		})
+		response.Error(c, response.CodeNotFound)
 	})
 }

@@ -10,8 +10,6 @@ import (
 
 // const TokenExpireDuration = time.Hour * 2
 
-var mySecret = []byte("wjk")
-
 // MyClaims 自定义声明结构体并内嵌 jwt.StandardClaims
 type Claims struct {
 	UserID int64 `json:"user_id"`

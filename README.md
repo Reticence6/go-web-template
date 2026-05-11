@@ -86,7 +86,7 @@ make run
 ### 5. 访问接口文档
 服务启动后，浏览器访问：
 ```text
-http://127.0.0.1:8080/api/v1/swagger/index.html
+http://127.0.0.1:8080/swagger/index.html
 ```
 
 ## 一键改造为新项目

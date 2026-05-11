@@ -35,3 +35,6 @@ go.work
 
 # Log files
 *.log
+
+# Configs
+/configs/config.yaml

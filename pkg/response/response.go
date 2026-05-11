@@ -1,8 +1,6 @@
 package response
 
 import (
-	"net/http"
-
 	"github.com/gin-gonic/gin"
 )
 
@@ -21,7 +19,7 @@ type ResponseData struct {
 }
 
 func Error(c *gin.Context, code ResCode) {
-	c.JSON(http.StatusOK, &ResponseData{
+	c.JSON(code.StatusCode(), &ResponseData{
 		Code: code,
 		Msg:  code.Msg(),
 		Data: nil,
@@ -29,7 +27,7 @@ func Error(c *gin.Context, code ResCode) {
 }
 
 func ErrorWithMsg(c *gin.Context, code ResCode, msg interface{}) {
-	c.JSON(http.StatusOK, &ResponseData{
+	c.JSON(code.StatusCode(), &ResponseData{
 		Code: code,
 		Msg:  msg,
 		Data: nil,
@@ -37,7 +35,7 @@ func ErrorWithMsg(c *gin.Context, code ResCode, msg interface{}) {
 }
 
 func Success(c *gin.Context, data interface{}) {
-	c.JSON(http.StatusOK, &ResponseData{
+	c.JSON(CodeSuccess.StatusCode(), &ResponseData{
 		Code: CodeSuccess,
 		Msg:  CodeSuccess.Msg(),
 		Data: data,

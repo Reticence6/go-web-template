@@ -49,3 +49,15 @@ func Close() {
 		}
 	}
 }
+
+// CheckHealth 检查数据库连通性
+func CheckHealth() error {
+	if db == nil {
+		return fmt.Errorf("db is nil")
+	}
+	sqlDB, err := db.DB()
+	if err != nil {
+		return err
+	}
+	return sqlDB.Ping()
+}

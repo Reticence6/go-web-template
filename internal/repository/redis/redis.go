@@ -26,3 +26,12 @@ func Init(cfg *config.RedisConfig) (err error) {
 func Close() {
 	_ = rdb.Close()
 }
+
+// CheckHealth 检查Redis连通性
+func CheckHealth() error {
+	if rdb == nil {
+		return fmt.Errorf("redis client is nil")
+	}
+	_, err := rdb.Ping(context.Background()).Result()
+	return err
+}
