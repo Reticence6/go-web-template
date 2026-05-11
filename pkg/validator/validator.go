@@ -1,4 +1,4 @@
-package controller
+package validator
 
 import (
 	"fmt"
@@ -15,8 +15,8 @@ import (
 	zhTranslations "github.com/go-playground/validator/v10/translations/zh"
 )
 
-// 定义一个全局翻译器T
-var trans ut.Translator
+// Trans 定义一个全局翻译器T
+var Trans ut.Translator
 
 // InitTrans 初始化翻译器
 func InitTrans(locale string) (err error) {
@@ -45,6 +45,7 @@ func InitTrans(locale string) (err error) {
 
 		// locale 通常取决于 http 请求头的 'Accept-Language'
 		var ok bool
+		var trans ut.Translator
 		// 也可以使用 uni.FindTranslator(...) 传入多个locale进行查找
 		trans, ok = uni.GetTranslator(locale)
 		if !ok {
@@ -60,13 +61,14 @@ func InitTrans(locale string) (err error) {
 		default:
 			err = enTranslations.RegisterDefaultTranslations(v, trans)
 		}
+		Trans = trans
 		return
 	}
 	return
 }
 
-// removeTopStruct 去除提示信息中的结构体名称
-func removeTopStruct(fields map[string]string) map[string]string {
+// RemoveTopStruct 去除提示信息中的结构体名称
+func RemoveTopStruct(fields map[string]string) map[string]string {
 	res := map[string]string{}
 	for field, err := range fields {
 		res[field[strings.Index(field, ".")+1:]] = err

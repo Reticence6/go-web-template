@@ -11,7 +11,7 @@ import (
 	"syscall"
 	"time"
 
-	"web_template/internal/app/router"
+	"web_template/internal/app"
 	"web_template/internal/bootstrap"
 	"web_template/internal/config"
 
@@ -38,8 +38,8 @@ func main() {
 	bootstrap.MustInit(filepath)
 	defer bootstrap.Close() // 程序退出时清理资源
 
-	// 2. 注册路由
-	r := router.Setup(config.Conf.Mode)
+	// 2. 创建并配置服务实例 (包含了注册路由和中间件)
+	r := app.NewServer()
 
 	// 3. 启动服务（优雅关机）
 	srv := &http.Server{

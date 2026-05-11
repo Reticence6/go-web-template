@@ -2,10 +2,12 @@ package controller
 
 import (
 	"errors"
+
 	"web_template/internal/model"
 	"web_template/internal/repository/mysql"
 	"web_template/internal/service"
 	"web_template/pkg/response"
+	myvalidator "web_template/pkg/validator"
 
 	"github.com/gin-gonic/gin"
 	"github.com/go-playground/validator/v10"
@@ -26,7 +28,7 @@ func SignUpHandler(c *gin.Context) {
 			response.Error(c, response.CodeInvalidParam)
 			return
 		}
-		response.ErrorWithMsg(c, response.CodeInvalidParam, removeTopStruct(errs.Translate(trans)))
+		response.ErrorWithMsg(c, response.CodeInvalidParam, myvalidator.RemoveTopStruct(errs.Translate(myvalidator.Trans)))
 		return
 	}
 	// 对请求参数进行详细的业务规则校验
@@ -68,7 +70,7 @@ func LoginHandler(c *gin.Context) {
 		//c.JSON(http.StatusOK, gin.H{
 		//	"msg": removeTopStruct(errs.Translate(trans)), // 翻译错误
 		//})
-		response.ErrorWithMsg(c, response.CodeInvalidParam, removeTopStruct(errs.Translate(trans)))
+		response.ErrorWithMsg(c, response.CodeInvalidParam, myvalidator.RemoveTopStruct(errs.Translate(myvalidator.Trans)))
 		return
 	}
 	// 2.业务逻辑处理

@@ -5,10 +5,10 @@ import (
 
 	"web_template/internal/bootstrap/logger"
 	"web_template/internal/config"
-	"web_template/internal/controller"
 	"web_template/internal/repository/mysql"
 	"web_template/internal/repository/redis"
 	"web_template/pkg/snowflake"
+	"web_template/pkg/validator"
 
 	"go.uber.org/zap"
 )
@@ -42,7 +42,7 @@ func MustInit(configFile string) {
 	}
 
 	// 6. 初始化 gin 框架内置的校验器使用的翻译器
-	if err := controller.InitTrans("zh"); err != nil {
+	if err := validator.InitTrans("zh"); err != nil {
 		panic(fmt.Errorf("Init validator trans failed, err: %v", err))
 	}
 }

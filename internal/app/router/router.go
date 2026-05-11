@@ -1,13 +1,8 @@
 package router
 
 import (
-	// 千万不要忘了导入把你上一步生成的docs
-
 	"net/http"
-	"time"
-	"web_template/internal/app/middleware"
-	v1 "web_template/internal/app/router/v1"
-	"web_template/internal/bootstrap/logger"
+	v1 "web_template/internal/app/router/api/v1"
 	"web_template/internal/config"
 
 	"github.com/gin-gonic/gin"
@@ -18,38 +13,24 @@ import (
 	gs "github.com/swaggo/gin-swagger"
 )
 
-func Setup(mode string) *gin.Engine {
-	//gin.SetMode(gin.ReleaseMode) // gin设置为发布模式
-	if mode == gin.ReleaseMode {
-		gin.SetMode(gin.ReleaseMode)
-	}
-
-	r := gin.New()
-	r.Use(logger.GinLogger(), logger.GinRecovery(true))
-
-	// 如果配置了限流，则应用限流中间件
-	if config.Conf.RateLimitConfig != nil && config.Conf.RateLimitConfig.Capacity > 0 {
-		fillInterval := time.Duration(config.Conf.RateLimitConfig.FillInterval) * time.Second
-		capacity := config.Conf.RateLimitConfig.Capacity
-		r.Use(middleware.RateLimitMiddleware(fillInterval, capacity))
-	}
-
+// Register 注册所有路由
+func Register(r *gin.Engine) {
+	// api/v1 业务路由分组
 	v1Group := r.Group("/api/v1")
-	// 注册各个业务模块的路由
-	v1.InitUserRouter(v1Group)
+	v1.Register(v1Group)
 
-	// 其他不需要版本控制或者全局的路由
+	// 其他不需要版本控制的全局路由
 	r.GET("/", func(c *gin.Context) {
 		c.String(http.StatusOK, config.Conf.Version)
 	})
 
+	// Swagger 接口文档
 	r.GET("/swagger/*any", gs.WrapHandler(files.Handler))
 
+	// 404 处理
 	r.NoRoute(func(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{
 			"msg": "404",
 		})
 	})
-
-	return r
 }

@@ -22,6 +22,7 @@ func SignUp(p *model.ParamSignUp) (err error) {
 		UserID:   userID,
 		Username: p.Username,
 		Password: p.Password,
+		Status:   1, // 默认正常状态
 	}
 	// 3. 密码加密
 	// 4. 保存到数据库

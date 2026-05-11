@@ -1,18 +1,16 @@
 package mysql
 
 import (
-	"crypto/md5"
-	"database/sql"
-	"encoding/hex"
 	"errors"
 	"web_template/internal/model"
+
+	"golang.org/x/crypto/bcrypt"
+	"gorm.io/gorm"
 )
 
 // DAO层
 // 把每一步数据库操作封装成函数
 // 等待logic层根据业务需求调用
-
-const secret = "wjk"
 
 var (
 	ErrorUserExist       = errors.New("用户已存在")
@@ -22,49 +20,56 @@ var (
 
 // CheckUserExist 检查指定用户名的用户是否存在
 func CheckUserExist(username string) (err error) {
-	sqlStr := `select count(user_id) from user where username = ?`
-	var count int
-	if err := db.Get(&count, sqlStr, username); err != nil {
+	var count int64
+	err = db.Model(&model.User{}).Where("username = ?", username).Count(&count).Error
+	if err != nil {
 		return err
 	}
 	if count > 0 {
 		return ErrorUserExist
 	}
-	return
+	return nil
 }
 
 // InsertUser 向数据库中插入一条新的用户记录
 func InsertUser(user *model.User) (err error) {
-	// 对密码加密
-	user.Password = encryptPassword(user.Password)
-	// 执行SQL语句入库
-	sqlStr := `insert into user(user_id, username, password) values (?, ? , ?)`
-	_, err = db.Exec(sqlStr, user.UserID, user.Username, user.Password)
+	// 对密码进行 bcrypt 加密
+	hashedPassword, err := encryptPassword(user.Password)
+	if err != nil {
+		return err
+	}
+	user.Password = hashedPassword
+
+	// 执行SQL语句入库 (GORM)
+	err = db.Create(user).Error
 	return
 }
 
-func encryptPassword(oPassword string) string {
-	h := md5.New()
-	h.Write([]byte(secret))
-	return hex.EncodeToString(h.Sum([]byte(oPassword)))
+// encryptPassword 使用 bcrypt 对密码进行加密
+func encryptPassword(password string) (string, error) {
+	hash, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
+	if err != nil {
+		return "", err
+	}
+	return string(hash), nil
 }
 
 func Login(user *model.User) (err error) {
-	oPassword := user.Password // 用户登录的密码
-	sqlStr := `select user_id, username, password from user where username=?`
-	err = db.Get(user, sqlStr, user.Username)
-	if err == sql.ErrNoRows {
+	oPassword := user.Password // 用户登录的明文密码
+
+	err = db.Where("username = ?", user.Username).First(user).Error
+	if errors.Is(err, gorm.ErrRecordNotFound) {
 		return ErrorUserNotExist
 	}
 	if err != nil {
 		return err
 	}
 
-	// 判断密码是否正确
-	password := encryptPassword(oPassword)
-	if password != user.Password {
+	// 使用 bcrypt 校验密码
+	err = bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(oPassword))
+	if err != nil {
 		return ErrorInvalidPassword
 	}
 
-	return
+	return nil
 }
