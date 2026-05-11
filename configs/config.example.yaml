@@ -27,9 +27,6 @@ redis:
   password: "" # 替换为你的Redis密码
   pool_size: 100
 
-auth:
-  jwt_expire: 24
-
 rate_limit:
   fill_interval: 2  # 添加令牌的间隔时间，单位为秒 (每x秒添加一个)
   capacity: 100     # 令牌桶的容量

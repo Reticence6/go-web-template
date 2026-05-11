@@ -51,7 +51,7 @@ web_template
 ## 快速开始
 
 ### 1. 环境准备
-*   Go 1.20+
+*   Go 1.26+
 *   MySQL 8.0+
 *   Redis 6.0+
 
@@ -62,7 +62,12 @@ mysql -u root -p < scripts/create_table.sql
 ```
 
 ### 3. 修改配置
-复制或修改 `configs/config.yaml`，填入你的 MySQL 和 Redis 连接信息：
+复制示例配置文件：
+```bash
+cp configs/config.example.yaml configs/config.yaml
+```
+
+然后修改 `configs/config.yaml`，填入你的 MySQL 和 Redis 连接信息：
 ```yaml
 mysql:
   host: "127.0.0.1"
